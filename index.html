@@ -1,0 +1,742 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f5f8f4">
+  <meta name="description" content="A private, educational nutrition check-in prototype. Not a diagnosis or substitute for professional care.">
+  <title>PoshanSathi | Nutrition, with care</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #20352f;
+      --muted: #6d7f78;
+      --green: #176b52;
+      --green-dark: #125740;
+      --mint: #e8f3ed;
+      --paper: #fff;
+      --canvas: #f5f8f4;
+      --line: #e4ebe5;
+      --amber: #a45b16;
+      --amber-bg: #fff5e8;
+      --shadow: 0 16px 42px rgba(34, 65, 50, .07);
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body { margin: 0; background: var(--canvas); color: var(--ink); }
+    button, input { font: inherit; }
+    a { color: inherit; }
+    .shell { min-height: 100vh; display: grid; grid-template-columns: 252px minmax(0, 1fr); }
+    .sidebar {
+      position: sticky; top: 0; height: 100vh; padding: 28px 18px;
+      display: flex; flex-direction: column; background: #fff; border-right: 1px solid var(--line);
+    }
+    .brand { display: flex; align-items: center; gap: 11px; padding: 0 10px 34px; text-decoration: none; }
+    .brand-mark {
+      width: 40px; height: 40px; display: grid; place-items: center; border-radius: 14px;
+      background: var(--green); color: white; font-size: 22px; font-weight: 700;
+    }
+    .brand-name { font-size: 17px; font-weight: 750; letter-spacing: -.4px; }
+    .brand-tag { display: block; margin-top: 2px; color: var(--muted); font-size: 11px; font-weight: 500; }
+    .nav-label { padding: 0 12px; margin: 0 0 9px; color: #94a29b; font-size: 10px; font-weight: 750; letter-spacing: 1.2px; text-transform: uppercase; }
+    .nav-list { display: grid; gap: 5px; }
+    .nav-list a { display: flex; align-items: center; gap: 12px; padding: 11px 12px; border-radius: 10px; color: #65756e; font-size: 13px; font-weight: 600; text-decoration: none; }
+    .nav-list a:hover, .nav-list a[aria-current="page"] { color: var(--green); background: var(--mint); }
+    .nav-icon { width: 19px; text-align: center; font-size: 16px; }
+    .sidebar-note { margin-top: auto; padding: 16px; border: 1px solid var(--line); border-radius: 14px; background: #fbfcfa; }
+    .sidebar-note strong { display: block; margin-bottom: 6px; font-size: 12px; }
+    .sidebar-note p { margin: 0; color: var(--muted); font-size: 11px; line-height: 1.6; }
+    main { min-width: 0; padding: 28px clamp(20px, 4vw, 58px) 60px; }
+    .topbar { display: flex; align-items: center; justify-content: space-between; max-width: 1120px; margin: 0 auto 34px; }
+    .breadcrumb { color: var(--muted); font-size: 12px; }
+    .status { display: inline-flex; align-items: center; gap: 7px; color: var(--green); font-size: 12px; font-weight: 650; }
+    .status-dot { width: 8px; height: 8px; border-radius: 50%; background: #43a67e; }
+    .content { width: min(100%, 1120px); margin: 0 auto; }
+    .hero {
+      position: relative; overflow: hidden; display: grid; grid-template-columns: 1.4fr .6fr;
+      min-height: 250px; align-items: center; gap: 24px; padding: 38px 42px; border-radius: 22px;
+      background: linear-gradient(120deg, #eaf5ee 0%, #f5f8ef 68%, #edf4e7 100%);
+    }
+    .hero::after { content: ""; position: absolute; width: 260px; height: 260px; right: 7%; top: -105px; border: 1px solid rgba(23,107,82,.12); border-radius: 50%; box-shadow: 0 0 0 28px rgba(23,107,82,.035), 0 0 0 58px rgba(23,107,82,.025); }
+    .eyebrow { color: var(--green); font-size: 11px; font-weight: 750; letter-spacing: 1.3px; text-transform: uppercase; }
+    h1 { max-width: 590px; margin: 12px 0 12px; font-size: clamp(29px, 4vw, 43px); letter-spacing: -1.5px; line-height: 1.1; }
+    .hero p { max-width: 570px; margin: 0; color: #5b7066; font-size: 14px; line-height: 1.7; }
+    .hero-art { position: relative; z-index: 1; justify-self: center; width: 138px; height: 138px; display: grid; place-items: center; border-radius: 50%; background: #d7ecdc; color: var(--green); font-size: 57px; box-shadow: 0 0 0 13px rgba(255,255,255,.52); }
+    .hero-art span { transform: translateY(-2px); }
+    .section-heading { display: flex; justify-content: space-between; align-items: end; gap: 16px; margin: 35px 0 16px; }
+    h2 { margin: 0; font-size: 20px; letter-spacing: -.45px; }
+    .section-heading p { margin: 5px 0 0; color: var(--muted); font-size: 12px; }
+    .quiet-link { color: var(--green); font-size: 12px; font-weight: 700; text-decoration: none; }
+    .cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 15px; }
+    .card { padding: 20px; border: 1px solid var(--line); border-radius: 15px; background: var(--paper); box-shadow: 0 3px 12px rgba(34,65,50,.025); }
+    .card-icon { width: 38px; height: 38px; display: grid; place-items: center; margin-bottom: 16px; border-radius: 12px; background: var(--mint); font-size: 18px; }
+    .card h3 { margin: 0 0 7px; font-size: 14px; }
+    .card p { min-height: 40px; margin: 0 0 15px; color: var(--muted); font-size: 11px; line-height: 1.65; }
+    .card a { color: var(--green); font-size: 11px; font-weight: 750; text-decoration: none; }
+    .tag { display: inline-flex; padding: 5px 8px; border-radius: 99px; background: #f1f3f1; color: #617069; font-size: 9px; font-weight: 750; letter-spacing: .5px; text-transform: uppercase; }
+    .account-panel { margin: 28px 0 34px; padding: 23px; border: 1px solid var(--line); border-radius: 16px; background: white; }
+    .account-header { display: flex; justify-content: space-between; align-items: flex-start; gap: 18px; margin-bottom: 18px; }
+    .account-header h2 { margin-top: 7px; }
+    .account-header p { max-width: 680px; margin: 7px 0 0; color: var(--muted); font-size: 12px; line-height: 1.65; }
+    .auth-badge { flex: 0 0 auto; margin-top: 4px; }
+    .auth-badge[data-state="error"] { background: #fff0ed; color: #9a3e2e; }
+    .account-layout { display: grid; grid-template-columns: minmax(0, 1fr) minmax(240px, .8fr); gap: 22px; align-items: start; }
+    .auth-mode { display: flex; gap: 8px; margin-bottom: 14px; }
+    .auth-mode button { padding: 8px 13px; border: 1px solid #dfe7e0; border-radius: 9px; background: white; color: #62736b; cursor: pointer; font-size: 11px; font-weight: 650; }
+    .auth-mode button[aria-pressed="true"] { border-color: var(--green); background: var(--mint); color: var(--green-dark); }
+    #auth-form { display: grid; gap: 8px; }
+    #auth-form label { margin-top: 3px; color: #53665c; font-size: 11px; font-weight: 650; }
+    #auth-form input { width: 100%; padding: 10px 11px; border: 1px solid #dfe7e0; border-radius: 9px; color: var(--ink); font-size: 12px; }
+    #auth-form input:focus-visible, .auth-mode button:focus-visible, .secondary-button:focus-visible { outline: 3px solid #8cc9a9; outline-offset: 2px; }
+    #auth-submit { width: auto; min-width: 145px; justify-self: start; margin-top: 7px; }
+    .auth-note { padding: 17px; border-radius: 12px; background: #f8faf7; }
+    .auth-note h3 { margin: 0 0 8px; font-size: 12px; }
+    .auth-note p { margin: 0 0 9px; color: var(--muted); font-size: 11px; line-height: 1.65; }
+    .auth-note code { padding: 1px 4px; border-radius: 4px; background: #edf2ed; color: #3b5549; }
+    .auth-note .auth-message { margin: 12px 0 0; padding: 10px 11px; border-radius: 9px; background: #edf5ef; color: #365b48; }
+    .auth-note .auth-message[data-state="error"] { background: #fff0ed; color: #963f30; }
+    .auth-note .auth-message[data-state="success"] { background: #edf5ef; color: #285d43; }
+    .signed-in-copy { margin: 9px 0 14px; font-size: 12px; }
+    .secondary-button { padding: 10px 15px; border: 1px solid #d5e0d7; border-radius: 9px; background: #fff; color: var(--green-dark); cursor: pointer; font-size: 11px; font-weight: 700; }
+    button:disabled { cursor: wait; opacity: .65; }
+    #assistant-status[data-state="error"] { background: #fff0ed; color: #963f30; }
+    .assistant-panel { padding: 20px; border: 1px solid var(--line); border-radius: 16px; background: white; }
+    .assistant-disclaimer { margin-bottom: 15px; padding: 12px 14px; border-left: 3px solid #dfaa69; border-radius: 5px 9px 9px 5px; background: #fff9f0; color: #745a3d; font-size: 11px; line-height: 1.65; }
+    .assistant-chat { display: grid; grid-template-columns: minmax(0, 1fr) minmax(230px, .7fr); gap: 18px; align-items: start; }
+    .assistant-log { display: flex; flex-direction: column; gap: 10px; min-height: 130px; max-height: 340px; overflow-y: auto; padding: 13px; border: 1px solid #edf1ed; border-radius: 12px; background: #fbfcfa; }
+    .assistant-welcome { margin: 0; color: var(--muted); font-size: 12px; line-height: 1.7; white-space: pre-wrap; }
+    .assistant-bubble { max-width: 90%; padding: 10px 12px; border-radius: 12px; font-size: 12px; line-height: 1.7; white-space: pre-wrap; overflow-wrap: anywhere; }
+    .assistant-bubble.user { align-self: flex-end; background: var(--mint); color: var(--green-dark); }
+    .assistant-bubble.assistant { align-self: flex-start; background: #edf0ed; color: #344a3f; }
+    #assistant-form { display: grid; gap: 8px; }
+    #assistant-form label { margin-top: 2px; color: #53665c; font-size: 11px; font-weight: 650; }
+    #assistant-form select, #assistant-form textarea { width: 100%; padding: 10px 11px; border: 1px solid #dfe7e0; border-radius: 9px; background: #fff; color: var(--ink); font: inherit; font-size: 12px; }
+    #assistant-form textarea { min-height: 84px; resize: vertical; }
+    #assistant-form select:focus-visible, #assistant-form textarea:focus-visible { outline: 3px solid #8cc9a9; outline-offset: 2px; }
+    .assistant-compose-footer { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+    .assistant-compose-footer span { color: var(--muted); font-size: 10px; line-height: 1.5; }
+    #assistant-send { width: auto; min-width: 90px; margin-top: 0; }
+    .assistant-error { margin: 0; color: #963f30; font-size: 11px; line-height: 1.6; }
+    .checkin { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 17px; align-items: start; }
+    .form-card, .info-card { padding: 24px; border: 1px solid var(--line); border-radius: 16px; background: white; }
+    .form-card h3 { margin: 0 0 6px; font-size: 16px; }
+    .form-intro { margin: 0 0 19px; color: var(--muted); font-size: 12px; line-height: 1.6; }
+    .question { padding: 16px 0; border-top: 1px solid #edf1ed; }
+    .question legend { width: 100%; padding: 0; font-size: 12px; font-weight: 650; line-height: 1.5; }
+    .question-options { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 11px; }
+    .choice { position: relative; }
+    .choice input { position: absolute; width: 1px; height: 1px; opacity: 0; }
+    .choice label { display: inline-flex; min-width: 75px; justify-content: center; padding: 8px 13px; border: 1px solid #dfe7e0; border-radius: 9px; color: #62736b; cursor: pointer; font-size: 11px; }
+    .choice input:checked + label { border-color: var(--green); background: var(--mint); color: var(--green-dark); font-weight: 700; }
+    .choice input:focus-visible + label { outline: 3px solid #8cc9a9; outline-offset: 2px; }
+    .primary-button { width: 100%; margin-top: 12px; padding: 12px 16px; border: 0; border-radius: 10px; background: var(--green); color: white; cursor: pointer; font-size: 12px; font-weight: 750; }
+    .primary-button:hover { background: var(--green-dark); }
+    .result { margin-top: 16px; padding: 15px; border: 1px solid #cfe7d7; border-radius: 11px; background: #f1f8f2; }
+    .result.concern { border-color: #f1d7b6; background: var(--amber-bg); }
+    .result h4 { margin: 0 0 6px; font-size: 13px; }
+    .result p, .result ul { margin: 0; color: #52665c; font-size: 11px; line-height: 1.65; }
+    .result ul { padding: 7px 0 0 17px; }
+    .info-card { background: #f8faf7; }
+    .info-card h3 { margin: 0 0 10px; font-size: 13px; }
+    .info-card p, .info-card li { color: var(--muted); font-size: 11px; line-height: 1.7; }
+    .info-card p { margin: 0 0 10px; }
+    .info-card ul { margin: 6px 0 0; padding-left: 17px; }
+    .notice { margin-top: 20px; padding: 14px 16px; border-left: 3px solid #dfaa69; border-radius: 5px 10px 10px 5px; background: #fff9f0; color: #745a3d; font-size: 11px; line-height: 1.65; }
+    .learn-panel { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+    .learn-panel article { padding: 21px; border: 1px solid var(--line); border-radius: 15px; background: white; }
+    .learn-panel h3 { margin: 0 0 8px; font-size: 14px; }
+    .learn-panel p { margin: 0; color: var(--muted); font-size: 11px; line-height: 1.7; }
+    .footer { max-width: 1120px; margin: 34px auto 0; padding-top: 17px; border-top: 1px solid var(--line); color: #84928b; font-size: 10px; line-height: 1.7; }
+    .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; clip-path: inset(50%); }
+    @media (max-width: 900px) {
+      .shell { grid-template-columns: 208px minmax(0, 1fr); }
+      .hero { padding: 30px; }
+      .checkin { grid-template-columns: minmax(0, 1fr); }
+      .account-layout { grid-template-columns: minmax(0, 1fr); }
+      .assistant-chat { grid-template-columns: minmax(0, 1fr); }
+      .info-card { display: grid; grid-template-columns: 1fr 1fr; gap: 8px 20px; }
+      .info-card h3 { grid-column: 1 / -1; }
+    }
+    @media (max-width: 650px) {
+      .shell { display: block; }
+      .sidebar { position: sticky; z-index: 5; top: 0; width: 100%; height: auto; padding: 10px 14px; border-right: 0; border-bottom: 1px solid var(--line); }
+      .brand { padding: 0 4px 10px; }
+      .brand-mark { width: 34px; height: 34px; border-radius: 11px; font-size: 19px; }
+      .nav-label, .sidebar-note { display: none; }
+      .nav-list { display: flex; gap: 4px; overflow-x: auto; }
+      .nav-list a { flex: 0 0 auto; gap: 7px; padding: 8px 10px; font-size: 11px; }
+      .nav-icon { width: auto; }
+      main { padding: 18px 15px 38px; }
+      .topbar { margin-bottom: 20px; }
+      .hero { grid-template-columns: 1fr; min-height: unset; padding: 25px 22px; }
+      .hero-art { display: none; }
+      .hero::after { right: -120px; }
+      .account-panel { padding: 18px; }
+      .account-header { flex-direction: column; }
+      .assistant-panel { padding: 15px; }
+      .cards { grid-template-columns: 1fr; }
+      .card { padding: 17px; }
+      .card-icon { float: left; margin: 0 12px 10px 0; }
+      .card p { min-height: unset; }
+      .section-heading { margin-top: 27px; }
+      .form-card, .info-card { padding: 18px; }
+      .info-card, .learn-panel { grid-template-columns: 1fr; }
+      .info-card h3 { grid-column: auto; }
+    }
+    @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <aside class="sidebar" aria-label="Main navigation">
+      <a class="brand" href="#home" aria-label="PoshanSathi home">
+        <span class="brand-mark" aria-hidden="true">+</span>
+        <span class="brand-name">PoshanSathi<span class="brand-tag">Nutrition, with care</span></span>
+      </a>
+      <p class="nav-label">Workspace</p>
+      <nav class="nav-list">
+        <a href="#home" aria-current="page"><span class="nav-icon" aria-hidden="true">⌂</span>Overview</a>
+        <a href="#account"><span class="nav-icon" aria-hidden="true">♙</span>Account</a>
+        <a href="#assistant"><span class="nav-icon" aria-hidden="true">✦</span>Assistant</a>
+        <a href="#checkin"><span class="nav-icon" aria-hidden="true">♡</span>Nutrition check-in</a>
+        <a href="#learn"><span class="nav-icon" aria-hidden="true">▤</span>Learn &amp; explore</a>
+      </nav>
+      <div class="sidebar-note">
+        <strong>A supportive first step</strong>
+        <p>This educational prototype helps you reflect on concerns. It cannot assess or diagnose a health condition.</p>
+      </div>
+    </aside>
+
+    <main>
+      <div class="topbar">
+        <div class="breadcrumb">Workspace <span aria-hidden="true">/</span> Overview</div>
+        <div class="status"><span class="status-dot" aria-hidden="true"></span>Check-in answers are not saved</div>
+      </div>
+
+      <div class="content">
+        <section class="hero" id="home" aria-labelledby="welcome-title">
+          <div>
+            <div class="eyebrow">A little care goes a long way</div>
+            <h1 id="welcome-title">Nutrition, with care.</h1>
+            <p>Take a moment to reflect on nutrition-related concerns, find a supportive next step, and explore practical learning resources.</p>
+          </div>
+          <div class="hero-art" aria-hidden="true"><span>✿</span></div>
+        </section>
+
+        <section class="account-panel" id="account" aria-labelledby="account-title">
+          <div class="account-header">
+            <div>
+              <div class="eyebrow">Your account</div>
+              <h2 id="account-title">Sign in or create an account</h2>
+              <p>Supabase Auth connection is required. Account access does not save or protect your nutrition check-in answers.</p>
+            </div>
+            <span class="tag auth-badge" id="auth-config-status" role="status" aria-live="polite">Requires configuration</span>
+          </div>
+          <div class="account-layout">
+            <div>
+              <div class="auth-mode" role="group" aria-label="Account action">
+                <button type="button" id="auth-mode-signin" aria-pressed="true">Sign in</button>
+                <button type="button" id="auth-mode-signup" aria-pressed="false">Create account</button>
+              </div>
+              <form id="auth-form">
+                <label for="auth-email">Email address</label>
+                <input id="auth-email" name="email" type="email" autocomplete="email" required>
+                <label for="auth-password">Password</label>
+                <input id="auth-password" name="password" type="password" autocomplete="current-password" required>
+                <button class="primary-button" id="auth-submit" type="submit">Sign in</button>
+              </form>
+              <div id="auth-signed-in" hidden>
+                <p class="signed-in-copy">Signed in as <strong id="auth-user-email"></strong></p>
+                <button class="secondary-button" id="auth-signout" type="button">Sign out</button>
+              </div>
+            </div>
+            <aside class="auth-note">
+              <h3>Authentication setup</h3>
+              <p>Add your Supabase project URL and public client key to <code>supabase-config.js</code>. Until then, sign-in and account creation are unavailable.</p>
+              <p>Use only a Supabase publishable key or legacy public anon key. Never put a service-role or secret key in this browser app.</p>
+              <p id="auth-message" class="auth-message" role="status" aria-live="polite">Requires configuration: add the project URL and public client key, then reload.</p>
+            </aside>
+          </div>
+        </section>
+
+        <div class="section-heading">
+          <div><h2>Your wellness toolkit</h2><p>Start where you are. There is no score to chase.</p></div>
+        </div>
+        <section class="cards" aria-label="Wellness tools">
+          <article class="card">
+            <div class="card-icon" aria-hidden="true">♡</div>
+            <h3>Nutrition check-in</h3>
+            <p>Reflect on a few self-reported concerns and see what support may be helpful.</p>
+            <a href="#checkin">Start check-in →</a>
+          </article>
+          <article class="card">
+            <div class="card-icon" aria-hidden="true">⌁</div>
+            <h3>Growth monitoring</h3>
+            <p>Growth charts are not available in this prototype because validated reference data is not connected.</p>
+            <span class="tag">Not configured</span>
+          </article>
+          <article class="card">
+            <div class="card-icon" aria-hidden="true">✦</div>
+            <h3>Nutrition awareness assistant</h3>
+            <p>Ask general nutrition questions in English or Hindi. Gemini requires server configuration.</p>
+            <span class="tag" id="assistant-card-status">Requires configuration</span>
+            <a href="#assistant">Open assistant →</a>
+          </article>
+        </section>
+
+        <div class="section-heading" id="assistant">
+          <div><h2>Nutrition awareness assistant</h2><p>General education and screening-question explanations, not diagnosis.</p></div>
+          <span class="tag" id="assistant-status" role="status" aria-live="polite">Requires configuration</span>
+        </div>
+        <section class="assistant-panel" aria-label="Gemini nutrition awareness chat">
+          <div class="assistant-disclaimer">
+            Do not share names, contact details, or other identifying information. Messages you send are processed by Gemini through this app's server. This assistant cannot diagnose, assign risk scores, prescribe treatment, or replace a qualified health worker. Seek prompt professional care for urgent or worsening concerns.
+          </div>
+          <div class="assistant-chat">
+            <div class="assistant-log" id="assistant-log" role="log" aria-label="Assistant conversation" aria-live="polite" aria-relevant="additions text">
+              <p class="assistant-welcome">Namaste! I can explain the check-in questions and share general food and nutrition awareness. नमस्ते! मैं जाँच के सवालों और सामान्य पोषण जानकारी को समझाने में मदद कर सकता/सकती हूँ।</p>
+            </div>
+            <form id="assistant-form">
+              <label for="assistant-language">Response language / जवाब की भाषा</label>
+              <select id="assistant-language" name="language" disabled>
+                <option value="en">English</option>
+                <option value="hi">हिन्दी</option>
+              </select>
+              <label for="assistant-input">Your question / आपका सवाल</label>
+              <textarea id="assistant-input" name="message" rows="3" maxlength="1200" placeholder="Ask a general nutrition question / पोषण के बारे में सामान्य सवाल पूछें" required disabled></textarea>
+              <div class="assistant-compose-footer">
+                <span>Messages are not saved by this app.</span>
+                <button class="primary-button" id="assistant-send" type="submit" disabled>Send</button>
+              </div>
+              <p class="assistant-error" id="assistant-error" role="alert" hidden></p>
+            </form>
+          </div>
+        </section>
+
+        <div class="section-heading" id="checkin">
+          <div><h2>A gentle check-in</h2><p>Your answers stay in this page and are not saved.</p></div>
+        </div>
+        <section class="checkin" aria-label="Nutrition check-in">
+          <form class="form-card" id="checkin-form">
+            <h3>Have you noticed any of these lately?</h3>
+            <p class="form-intro">Choose the answers that feel right. “Not sure” is always okay. This reflection is not a clinical screening or risk score.</p>
+            <fieldset class="question">
+              <legend>Has it been difficult to get enough food for you or your family?</legend>
+              <div class="question-options">
+                <span class="choice"><input id="food-yes" type="radio" name="food" value="yes"><label for="food-yes">Yes</label></span>
+                <span class="choice"><input id="food-no" type="radio" name="food" value="no"><label for="food-no">No</label></span>
+                <span class="choice"><input id="food-unsure" type="radio" name="food" value="unsure"><label for="food-unsure">Not sure</label></span>
+              </div>
+            </fieldset>
+            <fieldset class="question">
+              <legend>Are you concerned about an unplanned change in weight or growth?</legend>
+              <div class="question-options">
+                <span class="choice"><input id="growth-yes" type="radio" name="growth" value="yes"><label for="growth-yes">Yes</label></span>
+                <span class="choice"><input id="growth-no" type="radio" name="growth" value="no"><label for="growth-no">No</label></span>
+                <span class="choice"><input id="growth-unsure" type="radio" name="growth" value="unsure"><label for="growth-unsure">Not sure</label></span>
+              </div>
+            </fieldset>
+            <fieldset class="question">
+              <legend>Has eating, appetite, or feeding been difficult for you or a child in your care?</legend>
+              <div class="question-options">
+                <span class="choice"><input id="eating-yes" type="radio" name="eating" value="yes"><label for="eating-yes">Yes</label></span>
+                <span class="choice"><input id="eating-no" type="radio" name="eating" value="no"><label for="eating-no">No</label></span>
+                <span class="choice"><input id="eating-unsure" type="radio" name="eating" value="unsure"><label for="eating-unsure">Not sure</label></span>
+              </div>
+            </fieldset>
+            <fieldset class="question">
+              <legend>Would you like to talk with a health worker about nutrition?</legend>
+              <div class="question-options">
+                <span class="choice"><input id="support-yes" type="radio" name="support" value="yes"><label for="support-yes">Yes</label></span>
+                <span class="choice"><input id="support-no" type="radio" name="support" value="no"><label for="support-no">No</label></span>
+                <span class="choice"><input id="support-unsure" type="radio" name="support" value="unsure"><label for="support-unsure">Not sure</label></span>
+              </div>
+            </fieldset>
+            <button class="primary-button" type="submit">See supportive next steps</button>
+            <div id="checkin-result" aria-live="polite" aria-atomic="true"></div>
+          </form>
+
+          <aside class="info-card">
+            <h3>What this check-in can and cannot do</h3>
+            <p>It reflects only what you choose to share. It does not measure nutrition status, estimate a medical risk, or make a diagnosis.</p>
+            <p><strong>If you have a concern</strong>, a qualified health worker can consider your circumstances and advise you personally.</p>
+            <ul>
+              <li>Urgent or worsening symptoms need prompt professional care.</li>
+              <li>For a child’s growth concern, consult a qualified health worker rather than relying on this page.</li>
+              <li>If you are unsure, asking for help is a reasonable next step.</li>
+            </ul>
+          </aside>
+        </section>
+
+        <div class="section-heading" id="learn">
+          <div><h2>Learn &amp; explore</h2><p>Useful foundations, without one-size-fits-all promises.</p></div>
+        </div>
+        <section class="learn-panel" aria-label="Nutrition learning">
+          <article>
+            <h3>Build a supportive food routine</h3>
+            <p>Food needs and options differ between people, families, cultures, and life stages. A local health worker or qualified nutrition professional can help make advice fit your situation and available foods.</p>
+          </article>
+          <article>
+            <h3>Growth is more than one number</h3>
+            <p>Children’s growth is interpreted over time using appropriate measurements and validated age- and sex-specific references. This prototype does not calculate growth indicators or display charts.</p>
+          </article>
+        </section>
+      </div>
+      <footer class="footer">PoshanSathi is an educational nutrition awareness prototype, not a medical device or substitute for care from a qualified health professional. Nutrition check-in answers are not transmitted or stored. If configured, account credentials and authentication data are handled by your Supabase project.</footer>
+    </main>
+  </div>
+  <script src="supabase-config.js"></script>
+  <script>
+    const form = document.getElementById("checkin-form");
+    const result = document.getElementById("checkin-result");
+    const questionLabels = {
+      food: "Getting enough food",
+      growth: "Concern about weight or growth",
+      eating: "Eating, appetite, or feeding difficulty",
+      support: "Wanting to speak with a health worker"
+    };
+
+    form.addEventListener("submit", (event) => {
+      event.preventDefault();
+      const answers = new FormData(form);
+      const unanswered = Object.keys(questionLabels).filter((key) => !answers.has(key));
+
+      if (unanswered.length > 0) {
+        result.className = "result concern";
+        result.innerHTML = "<h4>A little more to go</h4><p>Please choose an answer for each question. You can select “Not sure.”</p>";
+        form.querySelector(`[name="${unanswered[0]}"]`).focus();
+        return;
+      }
+
+      const concerns = Object.entries(questionLabels)
+        .filter(([key]) => answers.get(key) !== "no")
+        .map(([, label]) => label);
+      result.className = concerns.length > 0 ? "result concern" : "result";
+
+      if (concerns.length > 0) {
+        const items = concerns.map((label) => `<li>${label}</li>`).join("");
+        result.innerHTML = `<h4>Consider talking it through</h4><p>You marked a concern or “Not sure” for:</p><ul>${items}</ul><p style="margin-top:8px">A qualified health worker can help you find an appropriate next step. This reflection does not determine your health or nutrition status.</p>`;
+      } else {
+        result.innerHTML = "<h4>Thanks for checking in</h4><p>No concerns were selected today. This does not rule out a nutrition or health concern. If something worries you, contact a qualified health worker.</p>";
+      }
+      result.setAttribute("tabindex", "-1");
+      result.focus();
+    });
+
+    const authForm = document.getElementById("auth-form");
+    const authMessage = document.getElementById("auth-message");
+    const authStatus = document.getElementById("auth-config-status");
+    const authModeSignIn = document.getElementById("auth-mode-signin");
+    const authModeSignUp = document.getElementById("auth-mode-signup");
+    const authSubmit = document.getElementById("auth-submit");
+    const signedInView = document.getElementById("auth-signed-in");
+    const signedInEmail = document.getElementById("auth-user-email");
+    const assistantForm = document.getElementById("assistant-form");
+    const assistantLog = document.getElementById("assistant-log");
+    const assistantInput = document.getElementById("assistant-input");
+    const assistantLanguage = document.getElementById("assistant-language");
+    const assistantSend = document.getElementById("assistant-send");
+    const assistantError = document.getElementById("assistant-error");
+    const assistantStatus = document.getElementById("assistant-status");
+    const assistantCardStatus = document.getElementById("assistant-card-status");
+    const assistantMessages = [];
+    let assistantConfigured = false;
+    let authMode = "signin";
+    let supabaseClient = null;
+
+    function setAuthMessage(message, state) {
+      authMessage.textContent = message;
+      authMessage.dataset.state = state || "info";
+    }
+
+    function setAuthMode(mode) {
+      authMode = mode;
+      const creatingAccount = mode === "signup";
+      authModeSignIn.setAttribute("aria-pressed", String(!creatingAccount));
+      authModeSignUp.setAttribute("aria-pressed", String(creatingAccount));
+      authSubmit.textContent = creatingAccount ? "Create account" : "Sign in";
+      document.getElementById("auth-password").autocomplete = creatingAccount ? "new-password" : "current-password";
+    }
+
+    function showAuthSession(session) {
+      const user = session && session.user;
+      authForm.hidden = Boolean(user);
+      signedInView.hidden = !user;
+      if (user) {
+        signedInEmail.textContent = user.email || "Signed-in account";
+        authStatus.textContent = "Signed in";
+        authStatus.dataset.state = "success";
+      } else {
+        authStatus.textContent = "Connected";
+        authStatus.dataset.state = "success";
+      }
+    }
+
+    function getAuthErrorMessage(error) {
+      return error instanceof Error ? error.message : "Unexpected authentication error.";
+    }
+
+    function isServiceRoleKey(key) {
+      if (key.startsWith("sb_secret_")) {
+        return true;
+      }
+
+      const parts = key.split(".");
+      if (parts.length !== 3) {
+        return false;
+      }
+
+      try {
+        const payload = parts[1].replace(/-/g, "+").replace(/_/g, "/");
+        const paddedPayload = payload.padEnd(payload.length + (4 - payload.length % 4) % 4, "=");
+        return JSON.parse(atob(paddedPayload)).role === "service_role";
+      } catch {
+        return false;
+      }
+    }
+
+    function loadSupabaseSdk() {
+      return new Promise((resolve, reject) => {
+        const sdk = document.createElement("script");
+        sdk.src = "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2";
+        sdk.async = true;
+        sdk.onload = () => {
+          if (window.supabase && typeof window.supabase.createClient === "function") {
+            resolve();
+          } else {
+            reject(new Error("The Supabase client library did not load correctly."));
+          }
+        };
+        sdk.onerror = () => reject(new Error("Could not load the Supabase client library. Check your internet connection and try again."));
+        document.head.appendChild(sdk);
+      });
+    }
+
+    async function initializeSupabaseAuth() {
+      const config = window.POSHAN_SUPABASE_CONFIG || {};
+      const projectUrl = typeof config.url === "string" ? config.url.trim() : "";
+      const publicKey = typeof config.publishableKey === "string" ? config.publishableKey.trim() : "";
+
+      if (!projectUrl || !publicKey) {
+        authStatus.textContent = "Requires configuration";
+        setAuthMessage("Requires configuration: add the project URL and public client key to supabase-config.js, then reload.", "info");
+        return;
+      }
+
+      let parsedUrl;
+      try {
+        parsedUrl = new URL(projectUrl);
+      } catch {
+        authStatus.textContent = "Configuration error";
+        setAuthMessage("Supabase project URL is invalid. Check supabase-config.js.", "error");
+        return;
+      }
+
+      if (parsedUrl.protocol !== "https:") {
+        authStatus.textContent = "Configuration error";
+        setAuthMessage("Supabase project URL must use HTTPS.", "error");
+        return;
+      }
+
+      if (isServiceRoleKey(publicKey)) {
+        authStatus.textContent = "Unsafe key rejected";
+        setAuthMessage("A service-role or secret key cannot be used in this browser app. Replace it with the Supabase publishable key or legacy public anon key.", "error");
+        return;
+      }
+
+      authStatus.textContent = "Connecting";
+      setAuthMessage("Connecting to the configured Supabase project...", "info");
+
+      try {
+        await loadSupabaseSdk();
+        supabaseClient = window.supabase.createClient(projectUrl, publicKey);
+        const { data, error } = await supabaseClient.auth.getSession();
+        if (error) {
+          throw error;
+        }
+        showAuthSession(data.session);
+        supabaseClient.auth.onAuthStateChange((_event, session) => showAuthSession(session));
+        setAuthMessage("Connected to Supabase Auth.", "success");
+      } catch (error) {
+        supabaseClient = null;
+        authStatus.textContent = "Connection error";
+        setAuthMessage(`Supabase Auth could not initialize: ${getAuthErrorMessage(error)}`, "error");
+      }
+    }
+
+    authModeSignIn.addEventListener("click", () => setAuthMode("signin"));
+    authModeSignUp.addEventListener("click", () => setAuthMode("signup"));
+
+    authForm.addEventListener("submit", async (event) => {
+      event.preventDefault();
+      const email = document.getElementById("auth-email").value.trim();
+      const passwordInput = document.getElementById("auth-password");
+      const password = passwordInput.value;
+
+      if (!supabaseClient) {
+        passwordInput.value = "";
+        setAuthMessage("Supabase Auth is unavailable until a valid public project URL and key are configured.", "error");
+        return;
+      }
+
+      authSubmit.disabled = true;
+      try {
+        if (authMode === "signup") {
+          const { data, error } = await supabaseClient.auth.signUp({ email, password });
+          if (error) {
+            throw error;
+          }
+          authForm.reset();
+          if (data.session) {
+            showAuthSession(data.session);
+            setAuthMessage("Account created and signed in.", "success");
+          } else {
+            setAuthMode("signin");
+            setAuthMessage("Sign-up submitted. Check your email if your Supabase project requires email confirmation, then sign in.", "success");
+          }
+        } else {
+          const { data, error } = await supabaseClient.auth.signInWithPassword({ email, password });
+          if (error) {
+            throw error;
+          }
+          authForm.reset();
+          showAuthSession(data.session);
+          setAuthMessage("Signed in successfully.", "success");
+        }
+      } catch (error) {
+        passwordInput.value = "";
+        setAuthMessage(`${authMode === "signup" ? "Account creation" : "Sign-in"} failed: ${getAuthErrorMessage(error)}`, "error");
+      } finally {
+        authSubmit.disabled = false;
+      }
+    });
+
+    document.getElementById("auth-signout").addEventListener("click", async (event) => {
+      const signOutButton = event.currentTarget;
+      if (!supabaseClient) {
+        setAuthMessage("Supabase Auth is unavailable. Check the project configuration and connection.", "error");
+        return;
+      }
+
+      signOutButton.disabled = true;
+      try {
+        const { error } = await supabaseClient.auth.signOut();
+        if (error) {
+          throw error;
+        }
+        showAuthSession(null);
+        setAuthMessage("Signed out successfully.", "success");
+      } catch (error) {
+        setAuthMessage(`Sign-out failed: ${getAuthErrorMessage(error)}`, "error");
+      } finally {
+        signOutButton.disabled = false;
+      }
+    });
+
+    function setAssistantError(message) {
+      assistantError.textContent = message || "";
+      assistantError.hidden = !message;
+    }
+
+    function setAssistantReady(ready) {
+      assistantConfigured = ready;
+      assistantLanguage.disabled = !ready;
+      assistantInput.disabled = !ready;
+      assistantSend.disabled = !ready;
+      assistantStatus.textContent = ready ? "Ready" : "Requires configuration";
+      assistantCardStatus.textContent = ready ? "Ready" : "Requires configuration";
+      assistantStatus.dataset.state = ready ? "success" : "error";
+    }
+
+    function addAssistantBubble(role, text) {
+      const bubble = document.createElement("p");
+      bubble.className = `assistant-bubble ${role}`;
+      bubble.textContent = text;
+      assistantLog.appendChild(bubble);
+      assistantLog.scrollTop = assistantLog.scrollHeight;
+      return bubble;
+    }
+
+    function trimAssistantHistory(messages) {
+      const totalCharacters = () => messages.reduce((total, item) => total + item.text.length, 0);
+      while (messages.length > 10 || totalCharacters() > 6000) {
+        messages.splice(0, Math.min(2, messages.length - 1));
+      }
+    }
+
+    async function initializeGeminiAssistant() {
+      try {
+        const response = await fetch("/api/status", { headers: { Accept: "application/json" } });
+        const status = await response.json();
+        if (!response.ok) {
+          throw new Error(status.error || `Assistant status check failed (${response.status}).`);
+        }
+
+        if (status.configured !== true) {
+          setAssistantReady(false);
+          setAssistantError("Requires configuration: set GEMINI_API_KEY on the server, then restart it.");
+          return;
+        }
+
+        setAssistantReady(true);
+        setAssistantError("");
+      } catch (error) {
+        setAssistantReady(false);
+        const detail = error instanceof SyntaxError ? "The assistant status endpoint did not return valid JSON." : getAuthErrorMessage(error);
+        setAssistantError(`Requires configuration or an unavailable backend: start the Node server with GEMINI_API_KEY set, then open its localhost URL. ${detail}`);
+      }
+    }
+
+    assistantForm.addEventListener("submit", async (event) => {
+      event.preventDefault();
+      const text = assistantInput.value.trim();
+      if (!assistantConfigured || !text) {
+        if (!assistantConfigured) {
+          setAssistantError("Requires configuration: set GEMINI_API_KEY on the server before asking Gemini.");
+        }
+        return;
+      }
+
+      const userBubble = addAssistantBubble("user", text);
+      const history = [...assistantMessages, { role: "user", text }];
+      trimAssistantHistory(history);
+      assistantInput.value = "";
+      assistantSend.disabled = true;
+      assistantStatus.textContent = "Responding";
+      setAssistantError("");
+
+      try {
+        const response = await fetch("/api/assistant", {
+          method: "POST",
+          headers: { "Content-Type": "application/json", Accept: "application/json" },
+          body: JSON.stringify({ language: assistantLanguage.value, messages: history })
+        });
+        const payload = await response.json();
+        if (!response.ok) {
+          throw new Error(payload.error || `Assistant request failed (${response.status}).`);
+        }
+        if (typeof payload.answer !== "string" || !payload.answer.trim()) {
+          throw new Error("The assistant returned an empty response. Please try again.");
+        }
+
+        assistantMessages.push({ role: "user", text }, { role: "assistant", text: payload.answer });
+        trimAssistantHistory(assistantMessages);
+        addAssistantBubble("assistant", payload.answer);
+        assistantStatus.textContent = "Ready";
+      } catch (error) {
+        userBubble.remove();
+        assistantInput.value = text;
+        setAssistantError(error.message || "Assistant request failed. Please try again.");
+        assistantStatus.textContent = "Ready";
+      } finally {
+        assistantSend.disabled = !assistantConfigured;
+      }
+    });
+
+    initializeGeminiAssistant();
+    initializeSupabaseAuth();
+  </script>
+</body>
+</html>
